@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://ck1f0ulb5f0jf"]
+
+[ext_resource type="Script" uid="uid://bprv7mxd65umb" path="res://upgrade_menu.gd" id="1_ltp0x"]
+[ext_resource type="Texture2D" uid="uid://bq1b8m4e4ip0q" path="res://Sprite Sheets Project CleanStream/UPGRADE HUD.png" id="2_lhh40"]
+[ext_resource type="Texture2D" uid="uid://cyqm7gd7bfk7e" path="res://Sprite Sheets Project CleanStream/Upgrade 1.png" id="3_2hr16"]
+[ext_resource type="Texture2D" uid="uid://bdh66aeu4b10n" path="res://Sprite Sheets Project CleanStream/StartGame.png" id="4_lpopj"]
+[ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="5_mpwqm"]
+
+[node name="UpgradeMenu" type="Control" unique_id=1939181529]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 141.0
+offset_top = 161.0
+offset_right = 181.0
+offset_bottom = 201.0
+script = ExtResource("1_ltp0x")
+
+[node name="Background" type="ColorRect" parent="." unique_id=104533824]
+layout_mode = 0
+offset_left = 119.0
+offset_top = -48.0
+offset_right = 538.0
+offset_bottom = 415.0
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1377540552]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -3.5630002
+anchor_right = 28.501001
+anchor_bottom = 15.154
+offset_left = -135.48
+offset_top = -191.0
+offset_right = 140.95996
+offset_bottom = 45.839966
+texture = ExtResource("2_lhh40")
+
+[node name="MovementUpgrade" type="Button" parent="." unique_id=21099848]
+layout_mode = 0
+offset_left = 411.0
+offset_top = 143.0
+offset_right = 547.0
+offset_bottom = 199.0
+icon = ExtResource("3_2hr16")
+flat = true
+
+[node name="EnergyUpgrade" type="Button" parent="." unique_id=1107106286]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 2.9740002
+anchor_top = -1.184
+anchor_right = 13.431001
+anchor_bottom = 10.375001
+offset_left = 607.04
+offset_top = 187.36
+offset_right = 324.75995
+offset_bottom = -219.00003
+grow_horizontal = 2
+grow_vertical = 2
+icon = ExtResource("3_2hr16")
+flat = true
+
+[node name="CannonUpgrade" type="Button" parent="." unique_id=390367803]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.6680001
+offset_left = 77.0
+offset_top = 145.0
+offset_right = 213.0
+offset_bottom = 134.28
+icon = ExtResource("3_2hr16")
+flat = true
+
+[node name="UpgradeDescription" type="Label" parent="." unique_id=88135947]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 29.0
+offset_right = 78.0
+offset_bottom = 52.0
+
+[node name="ContinueButton" type="Button" parent="." unique_id=2111826523]
+layout_mode = 0
+offset_left = 599.0
+offset_top = 157.0
+offset_right = 667.0
+offset_bottom = 185.0
+icon = ExtResource("4_lpopj")
+flat = true
+
+[node name="LeaveButton" type="Button" parent="." unique_id=1283722109]
+layout_mode = 0
+offset_left = 272.0
+offset_top = 163.0
+offset_right = 340.0
+offset_bottom = 191.0
+icon = ExtResource("5_mpwqm")
+flat = true

@@ -1,0 +1,239 @@
+[gd_scene format=3 uid="uid://djthu8kxqwa7p"]
+
+[ext_resource type="Script" uid="uid://b5tmrs1vb3eib" path="res://Scenes/gameplay.gd" id="1_urrcd"]
+[ext_resource type="Texture2D" uid="uid://dheo7toky0lwj" path="res://Sprite Sheets Project CleanStream/Start.png" id="2_puebw"]
+[ext_resource type="Script" uid="uid://lnr4jvt7yejq" path="res://Scenes/cannon.gd" id="3_urrcd"]
+[ext_resource type="Texture2D" uid="uid://dbr88swqulfgv" path="res://Sprite Sheets Project CleanStream/FirstRiverStage.png" id="4_ltefv"]
+[ext_resource type="Texture2D" uid="uid://dcane1v5y2fhd" path="res://Sprite Sheets Project CleanStream/Cannonings.png" id="4_urrcd"]
+[ext_resource type="Texture2D" uid="uid://isimxcshvfus" path="res://Sprite Sheets Project CleanStream/Boarder.png" id="5_rg35f"]
+[ext_resource type="Texture2D" uid="uid://v8yswf0mk0u1" path="res://Sprite Sheets Project CleanStream/SecondRiverStage.png" id="6_jb71e"]
+[ext_resource type="Texture2D" uid="uid://3enwx7pue4yd" path="res://Sprite Sheets Project CleanStream/ThirdRiverStage.png" id="7_5i20n"]
+[ext_resource type="Script" uid="uid://bgnan5eoewajj" path="res://Scenes/camera_2d.gd" id="8_ra47u"]
+[ext_resource type="Script" uid="uid://b2t8x1ipjqtb6" path="res://Scenes/trash_spawner.gd" id="10_5h7oy"]
+[ext_resource type="Script" uid="uid://dqplos755bahx" path="res://Scenes/wave_spawner.gd" id="11_ltefv"]
+[ext_resource type="Texture2D" uid="uid://bq1b8m4e4ip0q" path="res://Sprite Sheets Project CleanStream/UPGRADE HUD.png" id="11_r5xtw"]
+[ext_resource type="Texture2D" uid="uid://cyqm7gd7bfk7e" path="res://Sprite Sheets Project CleanStream/Upgrade 1.png" id="12_decfu"]
+[ext_resource type="Texture2D" uid="uid://bdh66aeu4b10n" path="res://Sprite Sheets Project CleanStream/StartGame.png" id="13_p1ih8"]
+[ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="14_v2eey"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ug8er"]
+size = Vector2(910, 2039)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u51hs"]
+size = Vector2(910.5, 2809.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f6moa"]
+size = Vector2(910, 3263)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cd8mx"]
+size = Vector2(128, 511.93683)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7qi08"]
+size = Vector2(139.99988, 8114)
+
+[node name="Gameplay" type="Node2D" unique_id=768344159]
+script = ExtResource("1_urrcd")
+launch_speed = null
+
+[node name="World" type="Node2D" parent="." unique_id=1276389849]
+
+[node name="StartingLand" type="Node2D" parent="World" unique_id=2145838984]
+
+[node name="LandSprite" type="Sprite2D" parent="World/StartingLand" unique_id=964802001]
+texture = ExtResource("2_puebw")
+
+[node name="Cannon" type="Node2D" parent="World" unique_id=1019754940]
+script = ExtResource("3_urrcd")
+
+[node name="Cannon" type="Sprite2D" parent="World/Cannon" unique_id=546307553]
+position = Vector2(47.000008, -68)
+scale = Vector2(2.234375, 3.46875)
+texture = ExtResource("4_urrcd")
+
+[node name="Muzzle" type="Marker2D" parent="World/Cannon" unique_id=213276405]
+position = Vector2(47, -146)
+
+[node name="FirstRiver" type="Node2D" parent="World" unique_id=1459462834]
+
+[node name="Water" type="Sprite2D" parent="World/FirstRiver" unique_id=1818116837]
+position = Vector2(45, -1403.2499)
+scale = Vector2(7.109375, 3.9853516)
+texture = ExtResource("4_ltefv")
+
+[node name="WaterZone" type="Area2D" parent="World/FirstRiver" unique_id=566289765]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/FirstRiver/WaterZone" unique_id=1018695552]
+position = Vector2(45, -1403.5)
+shape = SubResource("RectangleShape2D_ug8er")
+
+[node name="WaveSpawn" type="Marker2D" parent="World/FirstRiver" unique_id=1162303195]
+position = Vector2(29, -2338)
+
+[node name="SecondRiver" type="Node2D" parent="World" unique_id=510320883]
+
+[node name="Water" type="Sprite2D" parent="World/SecondRiver" unique_id=2006907312]
+position = Vector2(45.000008, -3828.5)
+scale = Vector2(7.109375, 5.4902344)
+texture = ExtResource("6_jb71e")
+
+[node name="WaterZone" type="Area2D" parent="World/SecondRiver" unique_id=2023938947]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/SecondRiver/WaterZone" unique_id=996252511]
+position = Vector2(44.75, -3828.25)
+shape = SubResource("RectangleShape2D_u51hs")
+
+[node name="WaveSpawn" type="Marker2D" parent="World/SecondRiver" unique_id=885753958]
+position = Vector2(35, -5161)
+
+[node name="ThirdRiver" type="Node2D" parent="World" unique_id=1373461561]
+
+[node name="Water" type="Sprite2D" parent="World/ThirdRiver" unique_id=1309609907]
+position = Vector2(44.99999, -6865.5)
+scale = Vector2(7.109375, 6.373047)
+texture = ExtResource("7_5i20n")
+
+[node name="WaterZone" type="Area2D" parent="World/ThirdRiver" unique_id=1917385777]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/ThirdRiver/WaterZone" unique_id=2069366433]
+position = Vector2(45, -6865.5)
+shape = SubResource("RectangleShape2D_f6moa")
+
+[node name="WaveSpawn" type="Marker2D" parent="World/ThirdRiver" unique_id=2041108594]
+position = Vector2(34, -8415)
+
+[node name="Boundries" type="Node2D" parent="World" unique_id=1663482583]
+
+[node name="Left Boundries" type="StaticBody2D" parent="World/Boundries" unique_id=918241417]
+
+[node name="Sprite2D" type="Sprite2D" parent="World/Boundries/Left Boundries" unique_id=1589093363]
+position = Vector2(-525, -4440.5)
+scale = Vector2(1.796875, 15.845704)
+texture = ExtResource("5_rg35f")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Boundries/Left Boundries" unique_id=1389944315]
+position = Vector2(-525, -4441)
+scale = Vector2(1.796875, 15.845704)
+shape = SubResource("RectangleShape2D_cd8mx")
+
+[node name="Right Boundries" type="StaticBody2D" parent="World/Boundries" unique_id=474163464]
+
+[node name="Sprite2D" type="Sprite2D" parent="World/Boundries/Right Boundries" unique_id=1963706087]
+position = Vector2(570, -4440.5)
+scale = Vector2(1.0937498, 15.845703)
+texture = ExtResource("5_rg35f")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Boundries/Right Boundries" unique_id=1020622907]
+position = Vector2(570.00006, -4441)
+shape = SubResource("RectangleShape2D_7qi08")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=902400958]
+script = ExtResource("8_ra47u")
+
+[node name="Control" type="Control" parent="Camera2D" unique_id=425220946]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Background2" type="ColorRect" parent="Camera2D/Control" unique_id=873920087]
+layout_mode = 0
+offset_left = 119.0
+offset_top = -48.0
+offset_right = 538.0
+offset_bottom = 415.0
+
+[node name="TextureRect2" type="TextureRect" parent="Camera2D/Control" unique_id=1953949114]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -3.5630002
+anchor_right = 28.501001
+anchor_bottom = 15.154
+offset_left = -135.48
+offset_top = -191.0
+offset_right = 140.95996
+offset_bottom = 45.839966
+texture = ExtResource("11_r5xtw")
+
+[node name="MovementUpgrade2" type="Button" parent="Camera2D/Control" unique_id=1774293384]
+layout_mode = 0
+offset_left = 411.0
+offset_top = 143.0
+offset_right = 547.0
+offset_bottom = 199.0
+icon = ExtResource("12_decfu")
+flat = true
+
+[node name="EnergyUpgrade2" type="Button" parent="Camera2D/Control" unique_id=546452365]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 2.9740002
+anchor_top = -1.184
+anchor_right = 13.431001
+anchor_bottom = 10.375001
+offset_left = 607.04
+offset_top = 187.36
+offset_right = 324.75995
+offset_bottom = -219.00003
+grow_horizontal = 2
+grow_vertical = 2
+icon = ExtResource("12_decfu")
+flat = true
+
+[node name="CannonUpgrade2" type="Button" parent="Camera2D/Control" unique_id=203038457]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.6680001
+offset_left = 77.0
+offset_top = 145.0
+offset_right = 213.0
+offset_bottom = 134.28
+icon = ExtResource("12_decfu")
+flat = true
+
+[node name="UpgradeDescription2" type="Label" parent="Camera2D/Control" unique_id=1986488573]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 29.0
+offset_right = 78.0
+offset_bottom = 52.0
+
+[node name="ContinueButton2" type="Button" parent="Camera2D/Control" unique_id=741510128]
+layout_mode = 0
+offset_left = 599.0
+offset_top = 157.0
+offset_right = 667.0
+offset_bottom = 185.0
+icon = ExtResource("13_p1ih8")
+flat = true
+
+[node name="LeaveButton2" type="Button" parent="Camera2D/Control" unique_id=1975084712]
+layout_mode = 0
+offset_left = 272.0
+offset_top = 163.0
+offset_right = 340.0
+offset_bottom = 191.0
+icon = ExtResource("14_v2eey")
+flat = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=380656773]
+
+[node name="DeployedTimerLabel" type="Label" parent="HUD" unique_id=595485918]
+custom_minimum_size = Vector2(0, 20)
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Time Left: 10.0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TrashCounterLabel" type="Label" parent="HUD" unique_id=315004543]
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 182.0
+offset_bottom = 83.0
+text = "TRASH COLLECTED: 0"
+
+[node name="TrashSpawner" type="Node2D" parent="." unique_id=1098594472]
+script = ExtResource("10_5h7oy")
+
+[node name="WaveSpawner" type="Node2D" parent="." unique_id=882943858]
+script = ExtResource("11_ltefv")

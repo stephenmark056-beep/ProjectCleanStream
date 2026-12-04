@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://crebsjvwvln1m"]
+
+[node name="Gameplay" type="Node2D" unique_id=1498485123]
+position = Vector2(2, 0)
+
+[node name="World" type="Node2D" parent="." unique_id=1804654266]

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://byjqy3ch4jd4c"]
+
+[ext_resource type="Texture2D" uid="uid://uilafuch3ta2" path="res://Sprite Sheets Project CleanStream/Wave1.png" id="1_7diof"]
+[ext_resource type="Script" uid="uid://dm5lyg7csoj0c" path="res://Scenes/wave.gd" id="1_pvwu5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7qi08"]
+size = Vector2(128, 128)
+
+[node name="Wave" type="Area2D" unique_id=1851536264]
+collision_layer = 0
+script = ExtResource("1_pvwu5")
+
+[node name="Wave1" type="Sprite2D" parent="." unique_id=546189349]
+texture = ExtResource("1_7diof")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1903438285]
+shape = SubResource("RectangleShape2D_7qi08")

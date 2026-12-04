@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://qk0nfrt6ya7o"]
+
+[ext_resource type="Script" uid="uid://davyafiqn1rgk" path="res://trash.gd" id="1_tsx7w"]
+[ext_resource type="Texture2D" uid="uid://bktbbb7jb0mqj" path="res://Sprite Sheets Project CleanStream/Trash.png" id="2_3xsam"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7qi08"]
+radius = 52.0
+
+[node name="Trash" type="Area2D" unique_id=2029778928]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_tsx7w")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=279322834]
+scale = Vector2(0.63013697, 0.58219177)
+texture = ExtResource("2_3xsam")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=807938123]
+shape = SubResource("CircleShape2D_7qi08")

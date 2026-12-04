@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://hlthwbupdtbj"]
+
+[ext_resource type="Script" uid="uid://5u3dmk43uqx3" path="res://filter_bot_deployed.gd" id="1_5ps40"]
+[ext_resource type="Texture2D" uid="uid://c13kmdjw2niay" path="res://Sprite Sheets Project CleanStream/FilterBot Deployed.png" id="2_1ctjg"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7qi08"]
+radius = 37.01351
+
+[node name="FilterBotDeployed" type="CharacterBody2D" unique_id=587145002]
+script = ExtResource("1_5ps40")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1581351026]
+texture = ExtResource("2_1ctjg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1947356547]
+position = Vector2(-2, -2)
+shape = SubResource("CircleShape2D_7qi08")
