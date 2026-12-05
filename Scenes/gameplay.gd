@@ -43,13 +43,6 @@ const UPGRADE_MENU_SCENE = "res://Scenes/upgrade_menu.tscn"
 
 
 # ==========================================
-# GAME SETTINGS
-# ==========================================
-
-@export var reel_in_duration: float = 1.5
-
-
-# ==========================================
 # GAME VARIABLES
 # ==========================================
 
@@ -88,6 +81,7 @@ func _ready() -> void:
 		if not reel_zone.body_entered.is_connected(
 			_on_reel_zone_body_entered
 		):
+
 			reel_zone.body_entered.connect(
 				_on_reel_zone_body_entered
 			)
@@ -122,6 +116,7 @@ func connect_trash_spawner() -> void:
 				"trash_limit_reached",
 				callback
 			):
+
 				candidate.connect(
 					"trash_limit_reached",
 					callback
@@ -149,11 +144,15 @@ func _process(_delta: float) -> void:
 
 	if is_instance_valid(active_deployed_bot):
 
-		var time_left = active_deployed_bot.lifetime_time_left
-
-		deployed_timer_label.text = (
-			"TIME LEFT: %.1f" % time_left
+		var time_left = active_deployed_bot.get(
+			"lifetime_time_left"
 		)
+
+		if time_left != null:
+
+			deployed_timer_label.text = (
+				"TIME LEFT: %.1f" % float(time_left)
+			)
 
 
 func update_trash_counter() -> void:
@@ -212,22 +211,29 @@ func _on_cannon_fired(
 	var filterbot = FILTERBOT_LAUNCHED.instantiate()
 
 	if not filterbot is CharacterBody2D:
+
 		push_error("Launched FilterBot must be CharacterBody2D!")
+
 		filterbot.free()
 		return
 
 	if not filterbot.has_method("launch"):
+
 		push_error("Launched FilterBot is missing launch()!")
+
 		filterbot.free()
 		return
 
 	if not filterbot.has_signal("reached_peak"):
+
 		push_error("Launched FilterBot is missing reached_peak signal!")
+
 		filterbot.free()
 		return
 
-	filterbot.reached_peak.connect(
-		_on_filterbot_reached_peak
+	filterbot.connect(
+		"reached_peak",
+		Callable(self, "_on_filterbot_reached_peak")
 	)
 
 	world.add_child(filterbot)
@@ -240,7 +246,8 @@ func _on_cannon_fired(
 
 	var cannon_power = GameData.get_cannon_power()
 
-	filterbot.launch(
+	filterbot.call(
+		"launch",
 		launch_direction.normalized() * cannon_power
 	)
 
@@ -263,37 +270,69 @@ func _on_filterbot_reached_peak(
 	var deployed_bot = FILTERBOT_DEPLOYED.instantiate()
 
 	if not deployed_bot is CharacterBody2D:
+
 		push_error("Deployed FilterBot must be CharacterBody2D!")
+
 		deployed_bot.free()
 		return
 
 	if not deployed_bot.has_method("collect_trash"):
+
 		push_error("FilterBot is missing collect_trash()!")
+
 		deployed_bot.free()
 		return
 
 	if not deployed_bot.has_method("setup_spring_connection"):
+
 		push_error("FilterBot is missing setup_spring_connection()!")
+
 		deployed_bot.free()
 		return
 
 	if not deployed_bot.has_method("begin_reeling_to_cannon"):
+
 		push_error("FilterBot is missing begin_reeling_to_cannon()!")
+
+		deployed_bot.free()
+		return
+
+	if not deployed_bot.has_signal("lifetime_expired"):
+
+		push_error("FilterBot is missing lifetime_expired signal!")
+
+		deployed_bot.free()
+		return
+
+	if not deployed_bot.has_signal("trash_collected"):
+
+		push_error("FilterBot is missing trash_collected signal!")
+
+		deployed_bot.free()
+		return
+
+	if not deployed_bot.has_signal("returned_to_cannon"):
+
+		push_error("FilterBot is missing returned_to_cannon signal!")
+
 		deployed_bot.free()
 		return
 
 	deployed_bot.add_to_group("deployed_filterbot")
 
-	deployed_bot.lifetime_expired.connect(
-		_on_deployed_lifetime_expired
+	deployed_bot.connect(
+		"lifetime_expired",
+		Callable(self, "_on_deployed_lifetime_expired")
 	)
 
-	deployed_bot.trash_collected.connect(
-		_on_trash_collected
+	deployed_bot.connect(
+		"trash_collected",
+		Callable(self, "_on_trash_collected")
 	)
 
-	deployed_bot.returned_to_cannon.connect(
-		_on_deployed_returned_to_cannon
+	deployed_bot.connect(
+		"returned_to_cannon",
+		Callable(self, "_on_deployed_returned_to_cannon")
 	)
 
 	world.add_child(deployed_bot)
@@ -302,7 +341,11 @@ func _on_filterbot_reached_peak(
 
 	active_deployed_bot = deployed_bot
 
-	deployed_bot.setup_spring_connection(
+	# Create the spring after the deployed bot
+	# has been placed at its starting position.
+
+	deployed_bot.call(
+		"setup_spring_connection",
 		cannon,
 		world
 	)
@@ -328,18 +371,16 @@ func _on_trash_collected(_total: int) -> void:
 
 
 # ==========================================
-# TRASH LIMIT REACHED
+# TRASH SPAWNER LIMIT REACHED
 # ==========================================
 
 func _on_trash_limit_reached() -> void:
 
-	if is_changing_scene:
-		return
+	# This signal does not send the player
+	# to the Upgrade Menu.
+	# The FilterBot must return to the Cannon.
 
-	print("Trash limit reached!")
-
-	# Return to Upgrade Menu directly.
-	open_upgrade_menu()
+	print("Trash spawning limit reached!")
 
 
 # ==========================================
@@ -371,7 +412,7 @@ func stop_filterbot_for_reeling() -> void:
 	if not is_instance_valid(active_deployed_bot):
 		return
 
-	active_deployed_bot.stop_for_reeling()
+	active_deployed_bot.call("stop_for_reeling")
 
 	waiting_for_reel_in = true
 
@@ -442,9 +483,11 @@ func reel_in_filterbot() -> void:
 	is_reeling_in = true
 
 	if reel_prompt_label != null:
+
 		reel_prompt_label.text = "RETURNING TO CANNON..."
 
-	var started = active_deployed_bot.begin_reeling_to_cannon(
+	var started = active_deployed_bot.call(
+		"begin_reeling_to_cannon",
 		cannon
 	)
 
@@ -476,7 +519,15 @@ func _on_deployed_returned_to_cannon() -> void:
 	waiting_for_reel_in = false
 	is_reeling_in = false
 
-	open_upgrade_menu()
+	if reel_prompt_label != null:
+		reel_prompt_label.hide()
+
+	deployed_timer_label.hide()
+
+	# Defer the scene change until the current
+	# physics callback has finished.
+
+	call_deferred("open_upgrade_menu")
 
 
 # ==========================================
@@ -494,7 +545,10 @@ func open_upgrade_menu() -> void:
 
 	if not ResourceLoader.exists(UPGRADE_MENU_SCENE):
 
-		push_error("Upgrade Menu scene not found!")
+		push_error(
+			"Upgrade Menu scene not found: "
+			+ UPGRADE_MENU_SCENE
+		)
 
 		is_changing_scene = false
 		return

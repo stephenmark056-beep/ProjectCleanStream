@@ -1,523 +1,312 @@
 
-extends CharacterBody2D
+extends Control
 
-signal lifetime_expired
-signal trash_collected(total: int)
-signal water_immunity_changed(is_immune: bool)
 
 # ==========================================
-# MOVEMENT AND LIFETIME
+# SCENE SETTINGS
 # ==========================================
 
-@export var move_speed: float = 300.0
-@export var lifetime_duration: float = 10.0
+const GAMEPLAY_SCENE: String = "res://Scenes/Gameplay.tscn"
+const UPGRADE_COST: int = 5
+
 
 # ==========================================
-# WATER IMMUNITY
+# INITIALIZATION
 # ==========================================
-
-@export var deployment_immunity_duration: float = 2.0
-@export var post_pushback_immunity_duration: float = 2.0
-
-# ==========================================
-# WAVE PUSHBACK
-# ==========================================
-
-@export var pushback_speed: float = 450.0
-
-# ==========================================
-# SPRING SETTINGS
-# ==========================================
-
-@export var spring_enabled: bool = true
-@export var spring_extra_slack: float = 250.0
-@export var spring_stiffness: float = 2.0
-@export var spring_damping: float = 1.5
-@export var spring_max_acceleration: float = 1200.0
-@export var show_spring_visual: bool = true
-
-var spring_rest_length: float = 0.0
-
-var spring_cannon: Node2D = null
-var spring_parent: Node2D = null
-
-var spring_anchor: StaticBody2D = null
-var spring_joint: DampedSpringJoint2D = null
-var spring_line: Line2D = null
-
-# ==========================================
-# PLAYER STATE
-# ==========================================
-
-var lifetime_time_left: float = 0.0
-
-var is_water_immune: bool = false
-var is_being_pushed: bool = false
-var lifetime_finished: bool = false
-var is_stopped_for_reeling: bool = false
-
-var immunity_time_left: float = 0.0
-var pushback_time_left: float = 0.0
-var pushback_direction: Vector2 = Vector2.ZERO
-
-var collected_trash_count: int = 0
-
 
 func _ready() -> void:
 
-	add_to_group("deployed_filterbot")
+	print("Upgrade Menu initialized!")
 
-	# Load purchased upgrades.
-	move_speed = GameData.get_movement_speed()
-	lifetime_duration = GameData.get_energy_duration()
-
-	lifetime_time_left = lifetime_duration
-
-	start_water_immunity(deployment_immunity_duration)
-
-	print("Deployed FilterBot initialized!")
-	print("Movement speed: ", move_speed)
-	print("Lifetime: ", lifetime_duration)
-
-	# Create the spring after Gameplay sets the bot position.
-	call_deferred("create_spring_connection")
+	connect_all_buttons()
+	refresh_menu()
 
 
-func _process(_delta: float) -> void:
+# ==========================================
+# BUTTON DESCRIPTION
+# ==========================================
 
-	update_spring_visual()
+func get_button_description(button: Node) -> String:
+
+	var description: String = str(button.name).to_lower()
+
+	if button is Button:
+		description += " " + button.text.to_lower()
+
+	var parent = button.get_parent()
+
+	while parent != null:
+		description += " " + str(parent.name).to_lower()
+		parent = parent.get_parent()
+
+	return description
 
 
-func _physics_process(delta: float) -> void:
+# ==========================================
+# CHECK BUTTON DESCRIPTION
+# ==========================================
 
-	if lifetime_finished or is_stopped_for_reeling:
-		velocity = Vector2.ZERO
-		return
+func contains_any(description: String, words: Array) -> bool:
 
-	# ======================================
-	# LIFETIME
-	# ======================================
+	for word in words:
+		if description.contains(str(word)):
+			return true
 
-	lifetime_time_left -= delta
+	return false
 
-	if lifetime_time_left <= 0.0:
 
-		lifetime_time_left = 0.0
-		lifetime_finished = true
-		velocity = Vector2.ZERO
+# ==========================================
+# CONNECT ALL BUTTONS
+# ==========================================
 
-		print("FilterBot lifetime expired!")
+func connect_all_buttons() -> void:
 
-		lifetime_expired.emit()
-		return
+	var found_continue := false
+	var found_leave := false
 
-	# ======================================
-	# WATER IMMUNITY
-	# ======================================
+	var found_movement := false
+	var found_energy := false
+	var found_cannon := false
 
-	update_immunity(delta)
+	var descendants = find_children("*", "", true, false)
 
-	# ======================================
-	# WAVE PUSHBACK
-	# ======================================
+	for candidate in descendants:
 
-	if is_being_pushed:
+		if not candidate is BaseButton:
+			continue
 
-		velocity = pushback_direction * pushback_speed
+		var description := get_button_description(candidate)
+		var button_name := str(candidate.name).to_lower()
 
-		pushback_time_left -= delta
+		# ----------------------------------
+		# CONTINUE BUTTON
+		# ----------------------------------
 
-		if pushback_time_left <= 0.0:
+		if button_name == "continuebutton" or contains_any(
+			description,
+			["continue", "play", "restart", "start"]
+		):
 
-			is_being_pushed = false
-			pushback_time_left = 0.0
-			pushback_direction = Vector2.ZERO
-
-			velocity = Vector2.ZERO
-
-			start_water_immunity(
-				post_pushback_immunity_duration
+			var callback := Callable(
+				self,
+				"_on_play_button_pressed"
 			)
 
-	# ======================================
-	# NORMAL PLAYER MOVEMENT
-	# ======================================
+			if not candidate.pressed.is_connected(callback):
+				candidate.pressed.connect(callback)
 
-	else:
+			found_continue = true
+			print("Continue button connected: ", candidate.name)
 
-		var direction := Input.get_vector(
-			"move_left",
-			"move_right",
-			"move_up",
-            "move_down"
-		)
+		# ----------------------------------
+		# LEAVE BUTTON
+		# ----------------------------------
 
-		velocity = direction * move_speed
+		elif contains_any(
+			description,
+			["leave", "quit", "exit", "byebye"]
+		):
 
-	# Apply the spring pull without removing
-	# the player's normal movement.
-	apply_spring_force(delta)
+			var callback := Callable(
+				self,
+				"_on_leave_button_pressed"
+			)
 
-	move_and_slide()
+			if not candidate.pressed.is_connected(callback):
+				candidate.pressed.connect(callback)
 
+			found_leave = true
+			print("Leave button connected: ", candidate.name)
 
-# ==========================================
-# CREATE SPRING CONNECTION
-# ==========================================
+		# ----------------------------------
+		# MOVEMENT UPGRADE
+		# ----------------------------------
 
-func create_spring_connection() -> void:
+		elif contains_any(description, ["movement", "speed"]):
 
-	if not spring_enabled:
-		return
+			connect_upgrade_button(candidate, "movement")
+			found_movement = true
 
-	if not is_inside_tree():
-		return
+		# ----------------------------------
+		# ENERGY UPGRADE
+		# ----------------------------------
 
-	spring_parent = get_parent() as Node2D
+		elif contains_any(
+			description,
+			["energy", "duration", "lifetime"]
+		):
 
-	if spring_parent == null:
-		push_error("Spring could not find the World node!")
-		return
+			connect_upgrade_button(candidate, "energy")
+			found_energy = true
 
-	# Find the cannon inside World.
-	spring_cannon = spring_parent.get_node_or_null(
-        "Cannon"
-	) as Node2D
+		# ----------------------------------
+		# CANNON UPGRADE
+		# ----------------------------------
 
-	if spring_cannon == null:
-		push_error("Spring could not find World/Cannon!")
-		return
+		elif contains_any(
+			description,
+			["cannon", "power", "launch"]
+		):
 
-	# Set the spring's resting distance based on
-	# the bot's initial deployed position.
-	var initial_distance := global_position.distance_to(
-		spring_cannon.global_position
-	)
+			connect_upgrade_button(candidate, "cannon")
+			found_cannon = true
 
-	spring_rest_length = initial_distance + spring_extra_slack
+	# ----------------------------------
+	# CONNECTION REPORT
+	# ----------------------------------
 
-	# ======================================
-	# CREATE FIXED SPRING ANCHOR
-	# ======================================
+	if not found_continue:
+		push_warning("Could not find ContinueButton!")
 
-	spring_anchor = StaticBody2D.new()
+	if not found_leave:
+		push_warning("Could not find Leave button!")
 
-	spring_anchor.name = "FilterBotSpringAnchor_" + str(
-		get_instance_id()
-	)
+	if not found_movement:
+		push_warning("Could not find Movement upgrade button!")
 
-	# Do not let the anchor interfere with
-	# normal world collision detection.
-	spring_anchor.collision_layer = 0
-	spring_anchor.collision_mask = 0
+	if not found_energy:
+		push_warning("Could not find Energy upgrade button!")
 
-	spring_parent.add_child(spring_anchor)
-
-	spring_anchor.global_position = spring_cannon.global_position
-
-	# ======================================
-	# CREATE DAMPED SPRING JOINT
-	# ======================================
-
-	spring_joint = DampedSpringJoint2D.new()
-
-	spring_joint.name = "FilterBotSpringJoint_" + str(
-		get_instance_id()
-	)
-
-	spring_parent.add_child(spring_joint)
-
-	spring_joint.global_position = (
-		spring_cannon.global_position + global_position
-	) / 2.0
-
-	spring_joint.node_a = spring_joint.get_path_to(self)
-	spring_joint.node_b = spring_joint.get_path_to(spring_anchor)
-
-	spring_joint.rest_length = spring_rest_length
-	spring_joint.length = spring_rest_length + 300.0
-	spring_joint.stiffness = 20.0
-	spring_joint.damping = 0.8
-
-	# ======================================
-	# CREATE VISIBLE SPRING
-	# ======================================
-
-	spring_line = Line2D.new()
-
-	spring_line.name = "VisibleSpring"
-	spring_line.width = 4.0
-	spring_line.default_color = Color(
-		0.25,
-		0.85,
-		1.0,
-		0.95
-	)
-
-	spring_line.antialiased = true
-	spring_line.z_index = 10
-
-	spring_parent.add_child(spring_line)
-
-	print("Spring connection created!")
-	print("Spring resting length: ", spring_rest_length)
+	if not found_cannon:
+		push_warning("Could not find Cannon upgrade button!")
 
 
 # ==========================================
-# SPRING MOVEMENT FORCE
+# CONNECT UPGRADE BUTTON
 # ==========================================
 
-func apply_spring_force(delta: float) -> void:
-
-	if not spring_enabled:
-		return
-
-	if not is_instance_valid(spring_cannon):
-		return
-
-	var direction_to_cannon := (
-		spring_cannon.global_position - global_position
-	)
-
-	var distance := direction_to_cannon.length()
-
-	if distance <= spring_rest_length:
-		return
-
-	var stretch := distance - spring_rest_length
-
-	var pull_direction := direction_to_cannon.normalized()
-
-	var radial_velocity := velocity.dot(pull_direction)
-
-	var spring_acceleration := (
-		stretch * spring_stiffness
-		- radial_velocity * spring_damping
-	)
-
-	spring_acceleration = clampf(
-		spring_acceleration,
-		-spring_max_acceleration,
-		spring_max_acceleration
-	)
-
-	velocity += pull_direction * spring_acceleration * delta
-
-
-# ==========================================
-# UPDATE VISIBLE SPRING
-# ==========================================
-
-func update_spring_visual() -> void:
-
-	if not show_spring_visual:
-		if is_instance_valid(spring_line):
-			spring_line.hide()
-		return
-
-	if not is_instance_valid(spring_line):
-		return
-
-	if not is_instance_valid(spring_cannon):
-		return
-
-	if not is_instance_valid(spring_parent):
-		return
-
-	spring_line.show()
-
-	var start_position := spring_parent.to_local(
-		spring_cannon.global_position
-	)
-
-	var end_position := spring_parent.to_local(
-		global_position
-	)
-
-	var spring_direction := end_position - start_position
-
-	var perpendicular := Vector2(
-		-spring_direction.y,
-		spring_direction.x
-	).normalized()
-
-	var points := PackedVector2Array()
-
-	var spring_coils: int = 8
-	var segments: int = 64
-	var coil_size: float = 12.0
-
-	for i in range(segments + 1):
-
-		var progress := float(i) / float(segments)
-
-		var wave := sin(
-			progress * PI * spring_coils * 2.0
-		)
-
-		var envelope := sin(progress * PI)
-
-		var point := start_position.lerp(
-			end_position,
-			progress
-		)
-
-		point += perpendicular * wave * coil_size * envelope
-
-		points.append(point)
-
-	spring_line.points = points
-
-
-# ==========================================
-# WATER IMMUNITY
-# ==========================================
-
-func start_water_immunity(duration: float) -> void:
-
-	immunity_time_left = duration
-	is_water_immune = duration > 0.0
-
-	water_immunity_changed.emit(is_water_immune)
-
-
-func update_immunity(delta: float) -> void:
-
-	if not is_water_immune:
-		return
-
-	immunity_time_left -= delta
-
-	if immunity_time_left <= 0.0:
-
-		immunity_time_left = 0.0
-		is_water_immune = false
-
-		water_immunity_changed.emit(false)
-
-		print("Water immunity expired!")
-
-
-# ==========================================
-# WAVE PUSHBACK
-# ==========================================
-
-func apply_wave_pushback(
-	direction: Vector2,
-	duration: float
+func connect_upgrade_button(
+	button: BaseButton,
+	upgrade_name: String
 ) -> void:
 
-	if is_water_immune:
-		return
+	var callback := Callable(
+		self,
+		"_on_upgrade_button_pressed"
+	).bind(upgrade_name)
 
-	if is_being_pushed:
-		return
+	if not button.pressed.is_connected(callback):
+		button.pressed.connect(callback)
 
-	if is_stopped_for_reeling:
-		return
-
-	if direction.is_zero_approx():
-		return
-
-	pushback_direction = direction.normalized()
-	pushback_time_left = maxf(duration, 0.0)
-
-	if pushback_time_left <= 0.0:
-
-		start_water_immunity(
-			post_pushback_immunity_duration
-		)
-
-		return
-
-	is_being_pushed = true
-
-	print("FilterBot hit by wave!")
+	print("Upgrade button connected: ", button.name)
 
 
 # ==========================================
-# TRASH COLLECTION
+# REFRESH MENU
 # ==========================================
 
-func collect_trash() -> void:
+func refresh_menu() -> void:
 
-	if lifetime_finished or is_stopped_for_reeling:
-		return
-
-	collected_trash_count += 1
-
-	GameData.add_trash(1)
-
-	print(
-		"Trash collected this run: ",
-		collected_trash_count
+	update_label(
+		["TrashLabel", "TotalTrashLabel", "TrashCounterLabel", "TrashAmountLabel"],
+		"TOTAL TRASH: %d" % GameData.total_trash
 	)
 
-	print(
-		"Total permanent trash: ",
-		GameData.total_trash
+	update_label(
+		["MovementLevelLabel", "MovementLabel", "MovementValueLabel"],
+		"MOVEMENT LEVEL: %d" % GameData.movement_level
 	)
 
-	trash_collected.emit(GameData.total_trash)
+	update_label(
+		["EnergyLevelLabel", "EnergyLabel", "EnergyValueLabel"],
+		"ENERGY LEVEL: %d" % GameData.energy_level
+	)
+
+	update_label(
+		["CannonLevelLabel", "CannonLabel", "CannonValueLabel"],
+		"CANNON LEVEL: %d" % GameData.cannon_level
+	)
 
 
 # ==========================================
-# STOP FOR REELING
+# UPDATE LABEL
 # ==========================================
 
-func stop_for_reeling() -> void:
+func update_label(
+	node_names: Array,
+	new_text: String
+) -> void:
 
-	if is_stopped_for_reeling:
+	for node_name in node_names:
+
+		var found_node = find_child(str(node_name), true, false)
+
+		if found_node is Label:
+			found_node.text = new_text
+			return
+
+		if found_node is RichTextLabel:
+			found_node.text = new_text
+			return
+
+
+# ==========================================
+# STATUS MESSAGE
+# ==========================================
+
+func show_status(message: String) -> void:
+
+	var status_label = find_child("StatusLabel", true, false)
+
+	if status_label is Label:
+		status_label.text = message
+
+	elif status_label is RichTextLabel:
+		status_label.text = message
+
+	print(message)
+
+
+# ==========================================
+# PURCHASE UPGRADE
+# ==========================================
+
+func _on_upgrade_button_pressed(upgrade_name: String) -> void:
+
+	print("Attempting upgrade: ", upgrade_name)
+
+	if GameData.total_trash < UPGRADE_COST:
+		show_status("NOT ENOUGH TRASH! YOU NEED 5.")
 		return
 
-	is_stopped_for_reeling = true
-	is_being_pushed = false
-
-	velocity = Vector2.ZERO
-	pushback_direction = Vector2.ZERO
-	pushback_time_left = 0.0
-
-	remove_spring_connection()
-
-	print("FilterBot stopped for reeling!")
-
-
-# ==========================================
-# REMOVE SPRING CONNECTION
-# ==========================================
-
-func remove_spring_connection() -> void:
-
-	if is_instance_valid(spring_joint):
-		spring_joint.queue_free()
-
-	if is_instance_valid(spring_anchor):
-		spring_anchor.queue_free()
-
-	if is_instance_valid(spring_line):
-		spring_line.queue_free()
-
-	spring_joint = null
-	spring_anchor = null
-	spring_line = null
-
-
-# ==========================================
-# RESUME MOVEMENT
-# ==========================================
-
-func resume_movement() -> void:
-
-	if lifetime_finished:
+	if upgrade_name == "cannon" and GameData.is_cannon_maxed():
+		show_status("CANNON IS ALREADY MAXED!")
 		return
 
-	is_stopped_for_reeling = false
+	var purchased: bool = GameData.purchase_upgrade(upgrade_name)
 
-	call_deferred("create_spring_connection")
+	if purchased:
+		show_status(upgrade_name.to_upper() + " UPGRADE PURCHASED!")
+	else:
+		show_status("UPGRADE PURCHASE FAILED!")
 
-	print("FilterBot movement resumed!")
+	refresh_menu()
 
 
-func _exit_tree() -> void:
+# ==========================================
+# CONTINUE / PLAY BUTTON
+# ==========================================
 
-	remove_spring_connection()
+func _on_play_button_pressed() -> void:
+
+	print("Continue button pressed!")
+
+	if not ResourceLoader.exists(GAMEPLAY_SCENE):
+		push_error("Gameplay scene not found: " + GAMEPLAY_SCENE)
+		return
+
+	var error = get_tree().change_scene_to_file(GAMEPLAY_SCENE)
+
+	if error != OK:
+		push_error("Could not open Gameplay! Error: " + str(error))
+
+
+# ==========================================
+# LEAVE BUTTON
+# ==========================================
+
+func _on_leave_button_pressed() -> void:
+
+	print("Leave button pressed!")
+
+	get_tree().quit()

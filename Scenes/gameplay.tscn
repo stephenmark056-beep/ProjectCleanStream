@@ -131,7 +131,6 @@ shape = SubResource("RectangleShape2D_7qi08")
 script = ExtResource("8_ra47u")
 
 [node name="UpgradeStore" type="Node2D" parent="." unique_id=2021529030]
-visible = false
 script = ExtResource("10_decfu")
 
 [node name="UpgradeMenu" type="Control" parent="UpgradeStore" unique_id=425220946]
@@ -164,10 +163,10 @@ anchors_preset = -1
 anchor_left = -3.5630002
 anchor_right = 28.501001
 anchor_bottom = 15.154
-offset_left = -644.48
-offset_top = -423.0
-offset_right = -346.04004
-offset_bottom = -169.16003
+offset_left = -675.48
+offset_top = -412.0
+offset_right = -377.04004
+offset_bottom = -158.16003
 texture = ExtResource("11_r5xtw")
 
 [node name="MovementUpgrade" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=1774293384]
@@ -186,10 +185,10 @@ anchor_left = 2.9740002
 anchor_top = -1.184
 anchor_right = 13.431001
 anchor_bottom = 10.375001
-offset_left = -545.96
-offset_top = -45.64
-offset_right = -828.24005
-offset_bottom = -452.00003
+offset_left = 113.03999
+offset_top = -33.64
+offset_right = -169.24005
+offset_bottom = -440.00003
 grow_horizontal = 2
 grow_vertical = 2
 icon = ExtResource("12_decfu")
@@ -199,10 +198,10 @@ flat = true
 layout_mode = 1
 anchors_preset = -1
 anchor_bottom = 1.6680001
-offset_left = 227.0
-offset_top = -91.0
-offset_right = 363.0
-offset_bottom = -101.72
+offset_left = -428.0
+offset_top = -84.0
+offset_right = -292.0
+offset_bottom = -94.72
 icon = ExtResource("12_decfu")
 flat = true
 
@@ -223,6 +222,14 @@ offset_right = 159.0
 offset_bottom = -10.0
 icon = ExtResource("14_v2eey")
 flat = true
+
+[node name="TotalTrashLabel" type="Label" parent="UpgradeStore/UpgradeMenu" unique_id=1161025912]
+layout_mode = 0
+offset_left = -620.0
+offset_top = -334.0
+offset_right = -497.0
+offset_bottom = -311.0
+text = "TOTAL TRASH: 0"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=380656773]
 
@@ -251,3 +258,5 @@ script = ExtResource("10_5h7oy")
 
 [node name="WaveSpawner" type="Node2D" parent="." unique_id=882943858]
 script = ExtResource("11_ltefv")
+
+[connection signal="pressed" from="UpgradeStore/UpgradeMenu/ContinueButton" to="UpgradeStore/UpgradeMenu" method="_on_continue_button_pressed"]
