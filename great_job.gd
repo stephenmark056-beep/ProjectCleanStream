@@ -1,30 +1,27 @@
+
 extends Control
 
 
-const GAMEPLAY_SCENE = "res://Scenes/Gameplay.tscn"
+# ==========================================
+# SCENE PATHS
+# ==========================================
 
-const UPGRADE_MENU_SCENE = "res://Scenes/upgrade_menu.tscn"
+const GAMEPLAY_SCENE: String = "res://Scenes/Gameplay.tscn"
 
+const UPGRADE_MENU_SCENE: String = "res://Scenes/UpgradeMenu.tscn"
+
+
+# ==========================================
+# INITIALIZATION
+# ==========================================
 
 func _ready() -> void:
 
-	connect_buttons(
-		["PlayButton", "RestartButton"],
-		_on_play_button_pressed,
-		"Play or Restart"
-	)
+	print("==============================")
+	print("GREAT JOB SCREEN INITIALIZED!")
+	print("==============================")
 
-	connect_buttons(
-		["BackButton", "UpgradeButton"],
-		_on_back_button_pressed,
-		"Upgrade"
-	)
-
-	connect_buttons(
-		["LeaveButton"],
-		_on_leave_button_pressed,
-		"Leave"
-	)
+	connect_great_job_buttons()
 
 	display_run_score()
 
@@ -33,39 +30,58 @@ func _ready() -> void:
 # CONNECT BUTTONS
 # ==========================================
 
-func connect_buttons(
-	button_names: Array,
-	callback: Callable,
-	description: String
-) -> void:
+func connect_great_job_buttons() -> void:
 
-	var found_button: bool = false
+	# RESET BUTTON
+	var reset_button = find_child("Reset", true, false)
 
-	for button_name in button_names:
+	if reset_button is BaseButton:
 
-		var button = find_child(
-			button_name,
-			true,
-			false
-		)
+		var callback = Callable(self, "_on_reset_pressed")
 
-		if button is BaseButton:
+		if not reset_button.pressed.is_connected(callback):
+			reset_button.pressed.connect(callback)
 
-			found_button = true
+		print("Reset button connected!")
 
-			if not button.pressed.is_connected(callback):
+	else:
+		push_error("Could not find Reset button!")
 
-				button.pressed.connect(callback)
 
-	if not found_button:
+	# UPGRADE BUTTON
+	var upgrade_button = find_child("Upgrade", true, false)
 
-		push_error(
-			"GreatJob is missing its " + description + " button!"
-		)
+	if upgrade_button is BaseButton:
+
+		var callback = Callable(self, "_on_upgrade_pressed")
+
+		if not upgrade_button.pressed.is_connected(callback):
+			upgrade_button.pressed.connect(callback)
+
+		print("Upgrade button connected!")
+
+	else:
+		push_error("Could not find Upgrade button!")
+
+
+	# LEAVE BUTTON
+	var leave_button = find_child("Leave", true, false)
+
+	if leave_button is BaseButton:
+
+		var callback = Callable(self, "_on_leave_pressed")
+
+		if not leave_button.pressed.is_connected(callback):
+			leave_button.pressed.connect(callback)
+
+		print("Leave button connected!")
+
+	else:
+		push_error("Could not find Leave button!")
 
 
 # ==========================================
-# DISPLAY SCORE
+# DISPLAY RUN SCORE
 # ==========================================
 
 func display_run_score() -> void:
@@ -76,22 +92,40 @@ func display_run_score() -> void:
 		false
 	)
 
+	var score = int(
+		Engine.get_meta("last_run_trash", 0)
+	)
+
 	if score_label is Label:
 
-		var score = int(
-			Engine.get_meta("last_run_trash", 0)
-		)
+		score_label.text = "TRASH COLLECTED: %d" % score
 
-		score_label.text = (
-			"TRASH COLLECTED: %d" % score
-		)
+	elif score_label is RichTextLabel:
+
+		score_label.text = "TRASH COLLECTED: %d" % score
+
+	print("Great Job score: ", score)
 
 
 # ==========================================
-# GAMEPLAY
+# RESET BUTTON - RESTART GAMEPLAY
 # ==========================================
 
-func _on_play_button_pressed() -> void:
+func _on_reset_pressed() -> void:
+
+	print("RESET BUTTON PRESSED!")
+
+	# RESET ALL GAME PROGRESS
+	GameData.reset_progress()
+
+	# RESET PREVIOUS RUN SCORE
+	Engine.set_meta("last_run_trash", 0)
+
+	# RETURN DIRECTLY TO GAMEPLAY
+	if not ResourceLoader.exists(GAMEPLAY_SCENE):
+
+		push_error("Gameplay scene not found: " + GAMEPLAY_SCENE)
+		return
 
 	var error = get_tree().change_scene_to_file(
 		GAMEPLAY_SCENE
@@ -99,14 +133,22 @@ func _on_play_button_pressed() -> void:
 
 	if error != OK:
 
-		push_error("Could not open Gameplay!")
+		push_error(
+			"Could not restart Gameplay! Error: " + str(error)
+		)
+
+	else:
+
+		print("Progress reset! Starting a new Gameplay session.")
 
 
 # ==========================================
-# UPGRADE MENU
+# UPGRADE BUTTON - KEEP PROGRESS
 # ==========================================
 
-func _on_back_button_pressed() -> void:
+func _on_upgrade_pressed() -> void:
+
+	print("UPGRADE BUTTON PRESSED!")
 
 	var error = get_tree().change_scene_to_file(
 		UPGRADE_MENU_SCENE
@@ -116,11 +158,17 @@ func _on_back_button_pressed() -> void:
 
 		push_error("Could not open Upgrade Menu!")
 
+	else:
+
+		print("Opening Upgrade Menu with saved progress.")
+
 
 # ==========================================
-# LEAVE GAME
+# LEAVE BUTTON
 # ==========================================
 
-func _on_leave_button_pressed() -> void:
+func _on_leave_pressed() -> void:
+
+	print("LEAVE BUTTON PRESSED!")
 
 	get_tree().quit()

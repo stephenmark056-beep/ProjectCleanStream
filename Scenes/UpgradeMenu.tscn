@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://ea6d2aa088bd"]
+
+[ext_resource type="Script" uid="uid://c44l52wogceek" path="res://Scenes/upgrade_menu.gd" id="1_0e3l7"]
+[ext_resource type="Texture2D" uid="uid://bq1b8m4e4ip0q" path="res://Sprite Sheets Project CleanStream/UPGRADE HUD.png" id="2_hej8j"]
+[ext_resource type="Texture2D" uid="uid://cyqm7gd7bfk7e" path="res://Sprite Sheets Project CleanStream/Upgrade 1.png" id="3_8q2lj"]
+[ext_resource type="Texture2D" uid="uid://bdh66aeu4b10n" path="res://Sprite Sheets Project CleanStream/StartGame.png" id="4_2ejic"]
+[ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="5_7qlgl"]
+
+[node name="UpgradeMenu" type="Control" unique_id=2057630653]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0e3l7")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1610389652]
+layout_mode = 0
+offset_left = 806.0
+offset_top = 397.0
+offset_right = 846.0
+offset_bottom = 437.0
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=720272923]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -3.5630002
+anchor_right = 28.501001
+anchor_bottom = 15.154
+offset_left = 4454.64
+offset_top = -22.0
+offset_right = -35062.28
+offset_bottom = -10823.272
+texture = ExtResource("2_hej8j")
+
+[node name="TotalTrashLabel" type="Label" parent="." unique_id=1575767823]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 158.0
+offset_right = 287.0
+offset_bottom = 192.0
+pivot_offset = Vector2(40, 40)
+pivot_offset_ratio = Vector2(340, 90)
+theme_override_font_sizes/font_size = 24
+text = "TOTAL TRASH: 0"
+vertical_alignment = 1
+
+[node name="UpgradeDescription" type="Label" parent="." unique_id=440627817]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = -0.97200006
+anchor_right = 1.95
+offset_left = 345.0
+offset_top = 1036.4961
+offset_right = -1766.0
+offset_bottom = 677.0
+text = "Movement Upgrade
+Level: 0
+Current Speed: 300
+
+Energy Upgrade
+Level: 0
+Current Duration: 10.0
+
+Cannon Upgrade
+Level: 0
+Current Power 1000
+
+
+
+Each Purchase Updates The Selected Upgrades
+
+And Each Upgrade Double Its Payment."
+
+[node name="MovementUpgrade" type="Button" parent="." unique_id=610891597]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.577
+anchor_top = 0.411
+anchor_right = 0.683
+anchor_bottom = 0.48400003
+offset_left = -0.5600586
+offset_top = 0.35198975
+offset_right = -0.24005127
+offset_bottom = 0.28796387
+icon = ExtResource("3_8q2lj")
+flat = true
+
+[node name="EnergyUpgrade" type="Button" parent="." unique_id=1356925233]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.577
+anchor_top = 0.638
+anchor_right = 0.684
+anchor_bottom = 0.712
+offset_left = 0.4399414
+offset_top = 0.015991211
+offset_right = -0.52001953
+offset_bottom = -0.81604004
+grow_horizontal = 2
+grow_vertical = 2
+icon = ExtResource("3_8q2lj")
+flat = true
+
+[node name="CannonUpgrade" type="Button" parent="." unique_id=157006672]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.577
+anchor_top = 0.522
+anchor_right = 0.68200004
+anchor_bottom = 0.595
+offset_left = -1.5600586
+offset_top = 0.104003906
+offset_right = 0.039916992
+offset_bottom = 0.039978027
+icon = ExtResource("3_8q2lj")
+flat = true
+
+[node name="ContinueButton" type="Button" parent="." unique_id=228104353]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.72
+anchor_top = 0.418
+anchor_right = 0.77300006
+anchor_bottom = 0.45400003
+offset_left = 0.39996338
+offset_top = -0.024017334
+offset_right = 0.5599365
+offset_bottom = 0.3279724
+icon = ExtResource("4_2ejic")
+flat = true
+
+[node name="byebyeButton" type="Button" parent="." unique_id=1309643869]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.71800005
+anchor_top = 0.656
+anchor_right = 0.771
+anchor_bottom = 0.693
+offset_left = -0.040039063
+offset_top = 0.19198608
+offset_right = 0.11999512
+offset_bottom = -0.22399902
+icon = ExtResource("5_7qlgl")
+flat = true

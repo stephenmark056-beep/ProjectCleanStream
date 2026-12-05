@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://blpte1aeysoj" path="res://great_job.gd" id="1_dpune"]
 [ext_resource type="Texture2D" uid="uid://dlgbqn45mt00v" path="res://Sprite Sheets Project CleanStream/GreatJobEnding.png" id="2_ggg37"]
-[ext_resource type="Texture2D" uid="uid://bdh66aeu4b10n" path="res://Sprite Sheets Project CleanStream/StartGame.png" id="3_4i3rg"]
+[ext_resource type="Texture2D" uid="uid://bdrfclgccocam" path="res://Sprite Sheets Project CleanStream/Restart.png" id="3_ggg37"]
 [ext_resource type="Texture2D" uid="uid://c883mlr3835md" path="res://Sprite Sheets Project CleanStream/UPGRADE.png" id="4_tarxs"]
 [ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="5_2bnxy"]
 
@@ -37,7 +37,7 @@ offset_left = 226.0
 offset_top = 439.0
 offset_right = 294.0
 offset_bottom = 467.0
-icon = ExtResource("3_4i3rg")
+icon = ExtResource("3_ggg37")
 
 [node name="Upgrade" type="Button" parent="Control" unique_id=1986413086]
 layout_mode = 0

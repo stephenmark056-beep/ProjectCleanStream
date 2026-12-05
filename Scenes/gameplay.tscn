@@ -10,13 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://3enwx7pue4yd" path="res://Sprite Sheets Project CleanStream/ThirdRiverStage.png" id="7_5i20n"]
 [ext_resource type="Script" uid="uid://bgnan5eoewajj" path="res://Scenes/camera_2d.gd" id="8_ra47u"]
 [ext_resource type="Script" uid="uid://b2t8x1ipjqtb6" path="res://Scenes/trash_spawner.gd" id="10_5h7oy"]
-[ext_resource type="Script" uid="uid://dgudyxcc1vm3v" path="res://Scenes/upgrade_store.gd" id="10_decfu"]
 [ext_resource type="Script" uid="uid://c44l52wogceek" path="res://Scenes/upgrade_menu.gd" id="10_r5xtw"]
 [ext_resource type="Script" uid="uid://dqplos755bahx" path="res://Scenes/wave_spawner.gd" id="11_ltefv"]
-[ext_resource type="Texture2D" uid="uid://bq1b8m4e4ip0q" path="res://Sprite Sheets Project CleanStream/UPGRADE HUD.png" id="11_r5xtw"]
-[ext_resource type="Texture2D" uid="uid://cyqm7gd7bfk7e" path="res://Sprite Sheets Project CleanStream/Upgrade 1.png" id="12_decfu"]
-[ext_resource type="Texture2D" uid="uid://bdh66aeu4b10n" path="res://Sprite Sheets Project CleanStream/StartGame.png" id="13_p1ih8"]
-[ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="14_v2eey"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ug8er"]
 size = Vector2(910, 2039)
@@ -130,107 +125,6 @@ shape = SubResource("RectangleShape2D_7qi08")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=902400958]
 script = ExtResource("8_ra47u")
 
-[node name="UpgradeStore" type="Node2D" parent="." unique_id=2021529030]
-script = ExtResource("10_decfu")
-
-[node name="UpgradeMenu" type="Control" parent="UpgradeStore" unique_id=425220946]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("10_r5xtw")
-
-[node name="UpgradeDescription" type="Label" parent="UpgradeStore/UpgradeMenu" unique_id=1986488573]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = -0.97200006
-anchor_right = 1.95
-offset_left = -347.0
-offset_top = 223.88
-offset_right = -325.0
-offset_bottom = 208.0
-
-[node name="Background" type="ColorRect" parent="UpgradeStore/UpgradeMenu" unique_id=873920087]
-layout_mode = 0
-offset_left = 119.0
-offset_top = -48.0
-offset_right = 538.0
-offset_bottom = 415.0
-
-[node name="TextureRect" type="TextureRect" parent="UpgradeStore/UpgradeMenu" unique_id=1953949114]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = -3.5630002
-anchor_right = 28.501001
-anchor_bottom = 15.154
-offset_left = -675.48
-offset_top = -412.0
-offset_right = -377.04004
-offset_bottom = -158.16003
-texture = ExtResource("11_r5xtw")
-
-[node name="MovementUpgrade" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=1774293384]
-layout_mode = 0
-offset_left = -96.0
-offset_top = -89.0
-offset_right = 40.0
-offset_bottom = -33.0
-icon = ExtResource("12_decfu")
-flat = true
-
-[node name="EnergyUpgrade" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=546452365]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 2.9740002
-anchor_top = -1.184
-anchor_right = 13.431001
-anchor_bottom = 10.375001
-offset_left = 113.03999
-offset_top = -33.64
-offset_right = -169.24005
-offset_bottom = -440.00003
-grow_horizontal = 2
-grow_vertical = 2
-icon = ExtResource("12_decfu")
-flat = true
-
-[node name="CannonUpgrade" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=203038457]
-layout_mode = 1
-anchors_preset = -1
-anchor_bottom = 1.6680001
-offset_left = -428.0
-offset_top = -84.0
-offset_right = -292.0
-offset_bottom = -94.72
-icon = ExtResource("12_decfu")
-flat = true
-
-[node name="ContinueButton" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=741510128]
-layout_mode = 0
-offset_left = -246.0
-offset_top = -37.0
-offset_right = -178.0
-offset_bottom = -9.0
-icon = ExtResource("13_p1ih8")
-flat = true
-
-[node name="byebyeButton" type="Button" parent="UpgradeStore/UpgradeMenu" unique_id=1975084712]
-layout_mode = 0
-offset_left = 91.0
-offset_top = -38.0
-offset_right = 159.0
-offset_bottom = -10.0
-icon = ExtResource("14_v2eey")
-flat = true
-
-[node name="TotalTrashLabel" type="Label" parent="UpgradeStore/UpgradeMenu" unique_id=1161025912]
-layout_mode = 0
-offset_left = -620.0
-offset_top = -334.0
-offset_right = -497.0
-offset_bottom = -311.0
-text = "TOTAL TRASH: 0"
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=380656773]
 
 [node name="DeployedTimerLabel" type="Label" parent="HUD" unique_id=595485918]
@@ -259,4 +153,11 @@ script = ExtResource("10_5h7oy")
 [node name="WaveSpawner" type="Node2D" parent="." unique_id=882943858]
 script = ExtResource("11_ltefv")
 
-[connection signal="pressed" from="UpgradeStore/UpgradeMenu/ContinueButton" to="UpgradeStore/UpgradeMenu" method="_on_continue_button_pressed"]
+[node name="UpgradeMenu" type="Control" parent="." unique_id=2042933750]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1.0
+offset_top = 7.0
+offset_right = 41.0
+offset_bottom = 47.0
+script = ExtResource("10_r5xtw")

@@ -14,7 +14,9 @@ const FILTERBOT_DEPLOYED = preload(
 	"res://Scenes/filter_bot_deployed.tscn"
 )
 
-const UPGRADE_MENU_SCENE = "res://Scenes/upgrade_menu.tscn"
+const UPGRADE_MENU_SCENE: String = "res://Scenes/UpgradeMenu.tscn"
+
+const GREAT_JOB_SCENE: String = "res://Scenes/great_job.tscn"
 
 
 # ==========================================
@@ -48,6 +50,9 @@ const UPGRADE_MENU_SCENE = "res://Scenes/upgrade_menu.tscn"
 
 @export var reel_in_duration: float = 1.5
 
+# Required collected trash to win.
+@export_range(1, 1000, 1) var trash_goal: int = 100
+
 
 # ==========================================
 # GAME VARIABLES
@@ -61,6 +66,9 @@ var is_reeling_in: bool = false
 var is_changing_scene: bool = false
 
 var run_start_total_trash: int = 0
+var collected_this_run: int = 0
+
+var goal_reached: bool = false
 
 
 # ==========================================
@@ -72,6 +80,9 @@ func _ready() -> void:
 	print("Gameplay initialized!")
 
 	run_start_total_trash = GameData.total_trash
+
+	collected_this_run = 0
+	goal_reached = false
 
 	deployed_timer_label.hide()
 
@@ -97,6 +108,7 @@ func _ready() -> void:
 	camera.target = cannon
 
 	print("Gameplay ready!")
+	print("Trash goal: ", trash_goal)
 
 
 # ==========================================
@@ -140,6 +152,19 @@ func connect_trash_spawner() -> void:
 
 
 # ==========================================
+# ACTIVE TRASH LIMIT
+# ==========================================
+
+func _on_trash_limit_reached() -> void:
+
+	# This is only the active-trash spawning cap.
+	# It is NOT the player's victory condition.
+
+	print("Active trash spawning limit reached.")
+	print("The player can still collect the existing trash.")
+
+
+# ==========================================
 # UPDATE HUD
 # ==========================================
 
@@ -158,13 +183,14 @@ func _process(_delta: float) -> void:
 
 func update_trash_counter() -> void:
 
-	var current_run_trash = maxi(
+	collected_this_run = maxi(
 		GameData.total_trash - run_start_total_trash,
 		0
 	)
 
 	trash_counter_label.text = (
-		"TRASH COLLECTED: %d" % current_run_trash
+		"TRASH COLLECTED: %d/%d"
+		% [collected_this_run, trash_goal]
 	)
 
 
@@ -184,6 +210,78 @@ func save_run_score() -> int:
 	print("Trash collected this run: ", run_score)
 
 	return run_score
+
+
+# ==========================================
+# TRASH COLLECTION
+# ==========================================
+
+
+func _on_trash_collected(_total: int) -> void:
+
+	collected_this_run = maxi(
+		GameData.total_trash - run_start_total_trash,
+		0
+	)
+
+	update_trash_counter()
+
+	print(
+		"TRASH COLLECTED: ",
+		collected_this_run,
+		"/",
+		trash_goal
+	)
+
+	# CHECK WHETHER THE TRASH GOAL IS REACHED
+
+	if collected_this_run >= trash_goal and not goal_reached:
+
+		goal_reached = true
+
+		print("==============================")
+		print("TRASH GOAL COMPLETED!")
+		print("FORCING DEPLOYMENT TIMER TO ZERO!")
+		print("==============================")
+
+		# FORCE FILTERBOT TIMER TO ZERO
+
+		if is_instance_valid(active_deployed_bot):
+
+			active_deployed_bot.lifetime_time_left = 0.0
+
+			# STOP FILTERBOT AND REQUEST RETURN
+
+			stop_filterbot_for_reeling()
+
+			# KEEP THE ZERO TIMER VISIBLE
+
+			deployed_timer_label.text = "TIME LEFT: 0.0"
+			deployed_timer_label.show()
+
+
+	collected_this_run = maxi(
+		GameData.total_trash - run_start_total_trash,
+		0
+	)
+
+	update_trash_counter()
+
+	print(
+		"TRASH COLLECTED: ",
+		collected_this_run,
+		"/",
+		trash_goal
+	)
+
+	if collected_this_run >= trash_goal and not goal_reached:
+
+		goal_reached = true
+
+		print("==============================")
+		print("TRASH GOAL COMPLETED!")
+		print("WAITING FOR FILTERBOT TO RETURN")
+		print("==============================")
 
 
 # ==========================================
@@ -314,32 +412,6 @@ func _on_filterbot_reached_peak(
 	camera.target = deployed_bot
 
 	print("FilterBot deployed and connected to Cannon!")
-
-
-# ==========================================
-# TRASH COLLECTION
-# ==========================================
-
-func _on_trash_collected(_total: int) -> void:
-
-	update_trash_counter()
-
-	print("HUD updated!")
-
-
-# ==========================================
-# TRASH LIMIT REACHED
-# ==========================================
-
-func _on_trash_limit_reached() -> void:
-
-	if is_changing_scene:
-		return
-
-	print("Trash limit reached!")
-
-	# Return to Upgrade Menu directly.
-	open_upgrade_menu()
 
 
 # ==========================================
@@ -476,7 +548,57 @@ func _on_deployed_returned_to_cannon() -> void:
 	waiting_for_reel_in = false
 	is_reeling_in = false
 
-	open_upgrade_menu()
+	if reel_prompt_label != null:
+		reel_prompt_label.hide()
+
+	# CHECK THE COLLECTED TRASH GOAL.
+
+	if goal_reached:
+
+		print("VICTORY! Opening Great Job scene!")
+
+		open_great_job()
+
+	else:
+
+		print("Trash goal not completed. Opening Upgrade Menu.")
+
+		open_upgrade_menu()
+
+
+# ==========================================
+# OPEN GREAT JOB SCENE
+# ==========================================
+
+func open_great_job() -> void:
+
+	if is_changing_scene:
+		return
+
+	save_run_score()
+
+	is_changing_scene = true
+
+	if not ResourceLoader.exists(GREAT_JOB_SCENE):
+
+		push_error(
+			"Great Job scene not found: " + GREAT_JOB_SCENE
+		)
+
+		is_changing_scene = false
+		return
+
+	var error = get_tree().change_scene_to_file(
+		GREAT_JOB_SCENE
+	)
+
+	if error != OK:
+
+		push_error(
+			"Could not open Great Job scene! Error: " + str(error)
+		)
+
+		is_changing_scene = false
 
 
 # ==========================================

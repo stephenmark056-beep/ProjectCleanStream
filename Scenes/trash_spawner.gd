@@ -25,7 +25,7 @@ const TRASH_SCENE = preload(
 
 @export var trash_per_group: int = 2
 
-@export_range(1, 1000, 1) var max_active_trash: int = 2
+@export_range(1, 1000, 1) var max_active_trash: int = 6
 
 @export var minimum_distance: float = 150.0
 
