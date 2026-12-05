@@ -1,5 +1,4 @@
 
-
 extends Node2D
 
 signal fired(spawn_position: Vector2, launch_direction: Vector2)
@@ -7,13 +6,13 @@ signal fired(spawn_position: Vector2, launch_direction: Vector2)
 @export var min_aim_degrees: float = 15.0
 @export var max_aim_degrees: float = 165.0
 
-@onready var cannon_sprite: Sprite2D = $Cannon
 @onready var muzzle: Marker2D = $Muzzle
+
+var space_was_pressed: bool = false
 
 
 func _ready() -> void:
 
-	# Make the barrel initially point upward.
 	if muzzle.position.length_squared() > 0.001:
 		global_rotation = (
 			deg_to_rad(-90.0) - muzzle.position.angle()
@@ -26,17 +25,14 @@ func _process(_delta: float) -> void:
 
 	update_aim()
 
-	# FIRE USING SPACE
-	if Input.is_action_just_pressed("Fire"):
+	# DETECT SPACE PRESS
+	var space_is_pressed = Input.is_key_pressed(KEY_SPACE)
 
-		var direction = get_launch_direction()
+	if space_is_pressed and not space_was_pressed:
 
-		fired.emit(
-			muzzle.global_position,
-			direction
-		)
+		fire_cannon()
 
-		print("Cannon fired!")
+	space_was_pressed = space_is_pressed
 
 
 func update_aim() -> void:
@@ -50,7 +46,6 @@ func update_aim() -> void:
 
 	var mouse_angle = mouse_direction.angle()
 
-	# UPPER FIRING ARC
 	var minimum = deg_to_rad(-max_aim_degrees)
 	var maximum = deg_to_rad(-min_aim_degrees)
 
@@ -60,7 +55,6 @@ func update_aim() -> void:
 	if muzzle.position.length_squared() < 0.001:
 		return
 
-	# ALIGN MUZZLE WITH MOUSE
 	global_rotation = mouse_angle - muzzle.position.angle()
 
 
@@ -69,3 +63,18 @@ func get_launch_direction() -> Vector2:
 	return (
 		muzzle.global_position - global_position
 	).normalized()
+
+
+func fire_cannon() -> void:
+
+	var direction = get_launch_direction()
+
+	if direction.is_zero_approx():
+		return
+
+	fired.emit(
+		muzzle.global_position,
+		direction
+	)
+
+	print("Cannon fired!")

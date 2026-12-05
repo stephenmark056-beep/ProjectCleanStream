@@ -7,27 +7,33 @@ extends Node
 # ==========================================
 
 const SAVE_PATH = "user://game_data.cfg"
-const UPGRADE_COST = 5
+
+const UPGRADE_COST: int = 5
 
 
 # ==========================================
-# PLAYER CURRENCY
+# CANNON SETTINGS
+# ==========================================
+
+const BASE_CANNON_POWER: float = 1000.0
+const CANNON_POWER_PER_LEVEL: float = 20.0
+const MAX_CANNON_POWER: float = 2000.0
+const MAX_CANNON_LEVEL: int = 5
+
+
+# ==========================================
+# PLAYER DATA
 # ==========================================
 
 var total_trash: int = 0
 
 
 # ==========================================
-# UPGRADE MULTIPLIERS
+# UPGRADE DATA
 # ==========================================
 
 var movement_multiplier: float = 1.0
 var cannon_multiplier: float = 1.0
-
-
-# ==========================================
-# UPGRADE LEVELS
-# ==========================================
 
 var movement_level: int = 0
 var energy_level: int = 0
@@ -39,77 +45,83 @@ var cannon_level: int = 0
 # ==========================================
 
 func _ready() -> void:
+
 	load_data()
 
 
 # ==========================================
-# ADD PERMANENT TRASH
+# TRASH MANAGEMENT
 # ==========================================
 
 func add_trash(amount: int) -> void:
 
-	if amount <= 0:
-		return
-
 	total_trash += amount
+
 	save_data()
 
-	print("Trash collected: ", amount)
-	print("Total permanent Trash: ", total_trash)
+	print("Total trash saved: ", total_trash)
 
 
 # ==========================================
-# PURCHASE UPGRADE
+# PURCHASE UPGRADES
 # ==========================================
 
 func purchase_upgrade(upgrade_name: String) -> bool:
 
-	print("==============================")
-	print("UPGRADE REQUEST: ", upgrade_name)
-	print("CURRENT TRASH: ", total_trash)
-	print("UPGRADE COST: ", UPGRADE_COST)
-
 	if total_trash < UPGRADE_COST:
 
-		print("PURCHASE FAILED: NOT ENOUGH TRASH!")
-		print("==============================")
+		print("Not enough trash!")
 		return false
+
 
 	match upgrade_name:
 
 		"movement":
-			movement_multiplier *= 2.0
+
 			movement_level += 1
 
+			movement_multiplier *= 2.0
+
+
 		"energy":
+
 			energy_level += 1
 
+
 		"cannon":
-			cannon_multiplier *= 2.0
+
+			if is_cannon_maxed():
+
+				print("Cannon is already maxed!")
+				return false
+
 			cannon_level += 1
 
+			cannon_multiplier = (
+				get_cannon_power() / BASE_CANNON_POWER
+			)
+
+
 		_:
-			push_error("Unknown upgrade: " + upgrade_name)
+
+			push_error(
+				"Invalid upgrade: " + upgrade_name
+			)
+
 			return false
 
-	# Deduct Trash only after a valid upgrade.
+
 	total_trash -= UPGRADE_COST
 
 	save_data()
 
-	print("PURCHASE SUCCESSFUL!")
-	print("Upgrade: ", upgrade_name)
-	print("Remaining Trash: ", total_trash)
-	print("Movement Level: ", movement_level)
-	print("Energy Level: ", energy_level)
-	print("Cannon Level: ", cannon_level)
-	print("==============================")
+	print("Upgrade purchased: ", upgrade_name)
 
 	return true
 
 
 # ==========================================
-# UPGRADE CALCULATIONS
+# MOVEMENT UPGRADE
 # ==========================================
 
 func get_movement_speed() -> float:
@@ -117,18 +129,39 @@ func get_movement_speed() -> float:
 	return 300.0 * movement_multiplier
 
 
+# ==========================================
+# ENERGY UPGRADE
+# ==========================================
+
 func get_energy_duration() -> float:
 
-	return 10.0 + (energy_level * 10.0)
-
-
-func get_cannon_power() -> float:
-
-	return 1000.0 * cannon_multiplier
+	return 10.0 + energy_level * 10.0
 
 
 # ==========================================
-# SAVE DATA
+# CANNON POWER
+# ==========================================
+
+func get_cannon_power() -> float:
+
+	var power = (
+		BASE_CANNON_POWER
+		+ cannon_level * CANNON_POWER_PER_LEVEL
+	)
+
+	return minf(
+		power,
+		MAX_CANNON_POWER
+	)
+
+
+func is_cannon_maxed() -> bool:
+
+	return cannon_level >= MAX_CANNON_LEVEL
+
+
+# ==========================================
+# SAVE GAME
 # ==========================================
 
 func save_data() -> void:
@@ -136,37 +169,37 @@ func save_data() -> void:
 	var config = ConfigFile.new()
 
 	config.set_value(
-		"collection",
+		"Player",
 		"total_trash",
 		total_trash
 	)
 
 	config.set_value(
-		"upgrades",
+		"Upgrades",
 		"movement_multiplier",
 		movement_multiplier
 	)
 
 	config.set_value(
-		"upgrades",
+		"Upgrades",
 		"cannon_multiplier",
 		cannon_multiplier
 	)
 
 	config.set_value(
-		"upgrades",
+		"Levels",
 		"movement_level",
 		movement_level
 	)
 
 	config.set_value(
-		"upgrades",
+		"Levels",
 		"energy_level",
 		energy_level
 	)
 
 	config.set_value(
-		"upgrades",
+		"Levels",
 		"cannon_level",
 		cannon_level
 	)
@@ -174,50 +207,64 @@ func save_data() -> void:
 	var error = config.save(SAVE_PATH)
 
 	if error != OK:
-		push_error("Could not save GameData!")
+
+		push_error("Failed to save game data!")
 
 
 # ==========================================
-# LOAD DATA
+# LOAD GAME
 # ==========================================
 
 func load_data() -> void:
 
 	var config = ConfigFile.new()
+
 	var error = config.load(SAVE_PATH)
 
 	if error != OK:
-		print("No previous save found. Starting fresh.")
 		return
 
-	total_trash = int(
-		config.get_value("collection", "total_trash", 0)
+
+	total_trash = config.get_value(
+		"Player",
+		"total_trash",
+		0
 	)
 
-	movement_multiplier = float(
-		config.get_value("upgrades", "movement_multiplier", 1.0)
+	movement_multiplier = config.get_value(
+		"Upgrades",
+		"movement_multiplier",
+		1.0
 	)
 
-	cannon_multiplier = float(
-		config.get_value("upgrades", "cannon_multiplier", 1.0)
+	movement_level = config.get_value(
+		"Levels",
+		"movement_level",
+		0
 	)
 
-	movement_level = int(
-		config.get_value("upgrades", "movement_level", 0)
+	energy_level = config.get_value(
+		"Levels",
+		"energy_level",
+		0
 	)
 
-	energy_level = int(
-		config.get_value("upgrades", "energy_level", 0)
+	cannon_level = config.get_value(
+		"Levels",
+		"cannon_level",
+		0
 	)
 
-	cannon_level = int(
-		config.get_value("upgrades", "cannon_level", 0)
+	cannon_level = clampi(
+		cannon_level,
+		0,
+		MAX_CANNON_LEVEL
 	)
 
-	print("==============================")
-	print("GAME DATA LOADED!")
-	print("Permanent Trash: ", total_trash)
-	print("Movement Speed: ", get_movement_speed())
-	print("Energy Duration: ", get_energy_duration())
-	print("Cannon Power: ", get_cannon_power())
-	print("==============================")
+	cannon_multiplier = (
+		get_cannon_power() / BASE_CANNON_POWER
+	)
+
+	print("Game data loaded!")
+	print("Total trash: ", total_trash)
+	print("Cannon power: ", get_cannon_power())

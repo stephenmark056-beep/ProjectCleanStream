@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://ciaa1kc2p3j5m"]
+
+[ext_resource type="Script" uid="uid://c8yxhv42u8yxm" path="res://Scenes/nice_try_ending.gd" id="1_vews0"]
+[ext_resource type="Texture2D" uid="uid://dirsa1uekpohb" path="res://Sprite Sheets Project CleanStream/NiceTryEnding.png" id="2_ps16j"]
+[ext_resource type="Texture2D" uid="uid://dbbya8taqvbfg" path="res://Sprite Sheets Project CleanStream/LeaveGame.png" id="3_dd8bh"]
+[ext_resource type="Texture2D" uid="uid://c883mlr3835md" path="res://Sprite Sheets Project CleanStream/UPGRADE.png" id="4_kd7sl"]
+
+[node name="NiceTryEnding" type="Control" unique_id=1445026559]
+layout_mode = 3
+anchor_left = 0.020000001
+anchor_top = 0.022000002
+anchor_right = 0.35700002
+anchor_bottom = 0.62200004
+offset_left = -0.6000023
+offset_top = 0.103998184
+offset_right = 0.039978027
+offset_bottom = 0.30395508
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_vews0")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1396594841]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_ps16j")
+expand_mode = 1
+
+[node name="Center Controller" type="Control" parent="." unique_id=287402574]
+layout_mode = 1
+anchor_left = 0.564
+anchor_top = 0.577
+anchor_right = 0.564
+anchor_bottom = 0.577
+offset_left = -20.160004
+offset_top = -19.882019
+offset_right = 19.839996
+offset_bottom = 20.117981
+
+[node name="GoOut" type="Button" parent="Center Controller" unique_id=1510072722]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.8750001
+anchor_top = 0.05
+anchor_right = 3.5750003
+anchor_bottom = 0.75000006
+offset_right = -1.5258789e-05
+icon = ExtResource("3_dd8bh")
+
+[node name="Upgrade" type="Button" parent="Center Controller" unique_id=999827310]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -3.075
+anchor_right = -1.1500001
+anchor_bottom = 0.8
+offset_top = 4.0
+icon = ExtResource("4_kd7sl")
+
+[connection signal="pressed" from="Center Controller/Upgrade" to="." method="_on_upgrade_pressed"]

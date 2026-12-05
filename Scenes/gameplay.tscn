@@ -131,6 +131,7 @@ shape = SubResource("RectangleShape2D_7qi08")
 script = ExtResource("8_ra47u")
 
 [node name="UpgradeStore" type="Node2D" parent="." unique_id=2021529030]
+visible = false
 script = ExtResource("10_decfu")
 
 [node name="UpgradeMenu" type="Control" parent="UpgradeStore" unique_id=425220946]
@@ -239,6 +240,11 @@ offset_top = 60.0
 offset_right = 182.0
 offset_bottom = 83.0
 text = "TRASH COLLECTED: 0"
+
+[node name="ReelPromptLabel" type="Label" parent="HUD" unique_id=1998352830]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "PRESS R TO REEL IT BACK IN"
 
 [node name="TrashSpawner" type="Node2D" parent="." unique_id=1098594472]
 script = ExtResource("10_5h7oy")

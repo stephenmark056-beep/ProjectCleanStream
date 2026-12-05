@@ -1,6 +1,4 @@
 
-
-
 extends CharacterBody2D
 
 signal reached_peak(peak_position: Vector2)
@@ -18,6 +16,7 @@ func launch(initial_velocity: Vector2) -> void:
 	is_flying = true
 
 	print("FilterBot launched!")
+	print("Initial velocity: ", velocity)
 
 
 func _physics_process(delta: float) -> void:
@@ -25,13 +24,12 @@ func _physics_process(delta: float) -> void:
 	if not is_flying or peak_reached:
 		return
 
-	# Remember the previous vertical velocity.
 	var previous_velocity_y = velocity.y
 
-	# Apply gravity.
+	# APPLY GRAVITY
 	velocity.y += gravity * delta
 
-	# Move and detect Border collisions.
+	# MOVE AND CHECK COLLISIONS
 	var collision = move_and_collide(velocity * delta)
 
 	if collision:
@@ -42,7 +40,7 @@ func _physics_process(delta: float) -> void:
 
 		print("FilterBot bounced off Border!")
 
-	# Detect the natural peak.
+	# DETECT THE TOP OF THE FLIGHT
 	if previous_velocity_y < 0.0 and velocity.y >= 0.0:
 
 		peak_reached = true
@@ -52,8 +50,6 @@ func _physics_process(delta: float) -> void:
 
 		print("FilterBot reached peak height!")
 
-		# Notify Gameplay.
 		reached_peak.emit(final_position)
 
-		# Delete the launched version.
 		queue_free()

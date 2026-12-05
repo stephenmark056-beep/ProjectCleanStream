@@ -1,19 +1,41 @@
 
 extends Area2D
 
+const WAVE_SCENE = preload("res://Scenes/wave.tscn")
+
 @export var move_speed: float = 450.0
 @export var pushback_duration: float = 0.6
 
 var river_bottom_y: float = 0.0
 var is_configured: bool = false
+var wave_sprite: Sprite2D = null
 
 
 func _ready() -> void:
 	monitoring = true
-	collision_mask = 1
+
+	# Find a Sprite2D anywhere inside this wave scene.
+	wave_sprite = find_sprite(self)
+
+	if wave_sprite == null:
+		push_error("No Sprite2D node exists inside wave.tscn!")
+		return
 
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
+
+
+func find_sprite(parent: Node) -> Sprite2D:
+	for child in parent.get_children():
+		if child is Sprite2D:
+			return child
+
+		var found_sprite = find_sprite(child)
+
+		if found_sprite != null:
+			return found_sprite
+
+	return null
 
 
 func configure(
@@ -26,36 +48,31 @@ func configure(
 	river_bottom_y = bottom_y
 	is_configured = true
 
-	# Search for Sprite2D, including nested children.
-	var sprite = find_child("Sprite2D", true, false)
+	if wave_sprite == null:
+		wave_sprite = find_sprite(self)
 
-	if sprite == null:
-		push_error("Cannot find Sprite2D anywhere inside Wave!")
+	if wave_sprite == null:
+		push_error("Wave scene has no Sprite2D node!")
 		return
 
-	if not sprite is Sprite2D:
-		push_error("The node named Sprite2D is not a Sprite2D node!")
-		return
-
-	# Assign the correct river wave texture.
-	sprite.texture = wave_texture
+	wave_sprite.texture = wave_texture
 
 	print("Wave texture assigned successfully!")
 
 
 func _physics_process(delta: float) -> void:
+
 	if not is_configured:
 		return
 
-	# Move the wave downward.
 	global_position.y += move_speed * delta
 
-	# Remove the wave when it reaches the river bottom.
 	if global_position.y >= river_bottom_y:
 		queue_free()
 
 
 func _on_body_entered(body: Node2D) -> void:
+
 	if not body.is_in_group("deployed_filterbot"):
 		return
 
@@ -65,10 +82,6 @@ func _on_body_entered(body: Node2D) -> void:
 		body.apply_wave_pushback(
 			Vector2.DOWN,
 			pushback_duration
-		)
-	else:
-		push_warning(
-			"Detected FilterBot, but it has no apply_wave_pushback() method."
 		)
 
 	queue_free()
